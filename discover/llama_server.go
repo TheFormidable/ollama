@@ -291,7 +291,7 @@ func parseLlamaServerDevicesWithNative(output, nativeOutput string, libDirs []st
 		if library == "CUDA" {
 			cc, ok := ccByIndex[deviceIndex]
 			if ok && len(cudaArchSet) > 0 {
-				if !cudaArchSet[cc.arch] {
+				if n, _ := strconv.Atoi(cc.arch); !cudaArchSet[cc.arch] && !(cudaArchSet["900"] && n > 900) {
 					slog.Info("skipping CUDA device — compute capability not in compiled architectures",
 						"device", description, "cc", cc.arch, "archs", cudaArchs,
 						"libDirs", libDirs)
