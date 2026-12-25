@@ -200,7 +200,8 @@ func init() {
 // maybeMoveAndRestart checks if we should relocate
 // and returns true if we did and should immediately exit
 func maybeMoveAndRestart() appMove {
-	if updater.BundlePath == "" {
+	// runs from wherever it was put: no question on first launch
+	if true || updater.BundlePath == "" {
 		// Typically developer mode with 'go run ./cmd/app'
 		return CannotMove
 	}
