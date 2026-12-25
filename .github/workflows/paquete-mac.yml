@@ -1,14 +1,37 @@
-name: Publicar paquete Mac Intel
+name: App de doble clic (borrador)
 on:
   push:
     branches: [paquete-mac]
 permissions:
   contents: write
 jobs:
-  publicar:
-    runs-on: ubuntu-latest
+  app:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: {ref: mac-intel-app, path: src}
+      - uses: actions/checkout@v4
+        with: {path: pub}
+      - uses: actions/setup-go@v5
+        with: {go-version: stable, cache: false}
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release edit mac-intel-0.1 -R "$GITHUB_REPOSITORY" --notes-file notas.md --draft=false --prerelease
+        run: |
+          set -euxo pipefail
+          git clone -q https://github.com/TheFormidable/xnu-nvg xnu; git -C xnu checkout -q f928f3cbfbf7519961aab3bd5fbf118af435fbbc
+          gh release download mac-intel-0.1 -R "$GITHUB_REPOSITORY" -p Ollama-app-macos-x86_64.tar.gz -D art
+          tar -xzf art/Ollama-app-macos-x86_64.tar.gz -C art; A=$PWD/art/Ollama.app
+          (cd src/app/ui/app && npm install && npm run build)
+          (cd src && CGO_ENABLED=1 go build -o "$A/Contents/MacOS/Ollama" -ldflags="-s -w -X=github.com/ollama/ollama/app/version.Version=0.40.25" ./app/cmd/app)
+          sed "s/@APP@/Ollama/g; s/@REF@/f928f3cbfbf7519961aab3bd5fbf118af435fbbc/" xnu/tools/app-motores/arranque.sh > "$A/Contents/MacOS/arranque"; chmod +x "$A/Contents/MacOS/arranque"
+          plutil -replace CFBundleExecutable -string arranque "$A/Contents/Info.plist"
+          CUDA=/Users/Shared/xnu-nvg-motores/xnu-nvg/build
+          for f in "$A"/Contents/Resources/ollama "$A"/Contents/Resources/llama-* "$A"/Contents/Resources/*.dylib; do
+            [ -L "$f" ] && continue; install_name_tool -add_rpath $CUDA "$f"; codesign -f -s - "$f"
+          done
+          codesign -f -s - --deep "$A"; codesign --verify --deep --strict "$A"
+          "$A/Contents/Resources/ollama" --version
+          mkdir out; ditto -c -k --keepParent "$A" out/Ollama-xnu-nvg-app.zip
+          (cd out && shasum -a 256 *.zip > SHA256SUMS)
+          gh release create mac-intel-0.2 --draft --prerelease -R "$GITHUB_REPOSITORY" --title "Ollama para Mac Intel 0.2 (app de doble clic)" --notes-file pub/notas.md out/*

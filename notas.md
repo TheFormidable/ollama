@@ -1,7 +1,7 @@
-App de Ollama v0.40.25 con CUDA. Descarga los dos archivos y ejecuta `instalar-ollama-app.command`. Código: rama `mac-intel-cuda`.
+App de Ollama con CUDA para Mac Intel con GPU NVIDIA RTX 50 y el driver [xnu-nvg](https://github.com/TheFormidable/xnu-nvg). Sin Terminal.
 
-Para Mac Intel (macOS 15, AVX2) con GPU NVIDIA RTX 50 y el driver [xnu-nvg](https://github.com/TheFormidable/xnu-nvg), experimental. **Versión previa**, probada solo en una RTX 5050 de 8 GB. No lleva bibliotecas de NVIDIA ni modelos: el instalador descarga las bibliotecas de NVIDIA.
+1. Descarga `Ollama-xnu-nvg-app.zip`, haz doble clic para descomprimir y arrastra **Ollama** a Aplicaciones.
+2. Ábrela. Como no está firmada por Apple, la primera vez macOS la bloquea: ve a Ajustes del Sistema > Privacidad y seguridad y pulsa **Abrir igualmente**.
+3. La primera vez pide permiso para descargar CUDA (varios GB) y luego se abre sola.
 
-**Probado:** su motor desde la línea de órdenes genera texto (Qwen3.5-9B, unas 55 t/s).
-
-**No verificado:** **la app de escritorio**: arrancando su servidor y el instalador.
+Versión previa. No se actualiza sola.
