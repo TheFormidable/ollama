@@ -27,8 +27,8 @@ jobs:
           sed "s/@APP@/Ollama/g; s/@REF@/f928f3cbfbf7519961aab3bd5fbf118af435fbbc/" xnu/tools/app-motores/arranque.sh > "$A/Contents/MacOS/arranque"; chmod +x "$A/Contents/MacOS/arranque"
           plutil -replace CFBundleExecutable -string arranque "$A/Contents/Info.plist"
           CUDA=/Users/Shared/xnu-nvg-motores/xnu-nvg/build
-          for f in "$A"/Contents/Resources/ollama "$A"/Contents/Resources/llama-* "$A"/Contents/Resources/*.dylib; do
-            [ -L "$f" ] && continue; install_name_tool -add_rpath $CUDA "$f"; codesign -f -s - "$f"
+          for f in "$A"/Contents/Resources/llama-* "$A"/Contents/Resources/*.dylib; do   # the Go binary links no CUDA
+            [ -L "$f" ] && continue; install_name_tool -delete_rpath @loader_path/cuda "$f"; install_name_tool -add_rpath $CUDA "$f"; codesign -f -s - "$f"
           done
           codesign -f -s - --deep "$A"; codesign --verify --deep --strict "$A"
           "$A/Contents/Resources/ollama" --version
